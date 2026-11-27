@@ -5,14 +5,7 @@ from __future__ import annotations
 import pytest
 
 from lupaxa.qrcode_generator.exceptions import ValidationError
-from lupaxa.qrcode_generator.payloads import (
-    event_payload,
-    geo_payload,
-    sms_payload,
-    url_payload,
-    vcard_payload,
-    wifi_payload,
-)
+from lupaxa.qrcode_generator.payloads import event_payload, geo_payload, sms_payload, url_payload, vcard_payload, wifi_payload
 
 
 def test_wifi_wpa_requires_password() -> None:
@@ -50,13 +43,7 @@ def test_geo_range() -> None:
 
 def test_event_escapes_text_and_sets_required_fields() -> None:
     payload = event_payload(
-        summary="Project review; bring laptop",
-        start="20251201T190000Z",
-        end="20251201T200000Z",
-        location="Online, UK",
-        description="Line 1\nLine 2",
-        uid="fixed-uid",
-        dtstamp="20250823T120000Z",
+        summary="Project review; bring laptop", start="20251201T190000Z", end="20251201T200000Z", location="Online, UK", description="Line 1\nLine 2", uid="fixed-uid", dtstamp="20250823T120000Z"
     )
     assert payload.startswith("BEGIN:VCALENDAR\r\n")
     assert "PRODID:-//The Lupaxa Project//qrcode-generator//EN" in payload

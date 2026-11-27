@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import quote, urlparse
 
 from segno import helpers
@@ -17,9 +17,7 @@ from segno import helpers
 from lupaxa.qrcode_generator.exceptions import ValidationError
 
 _SECURE_WIFI = frozenset({"WPA", "WEP"})
-_ICAL_DT_RE = re.compile(
-    r"^\d{8}(?:T\d{6}Z?)?$",
-)
+_ICAL_DT_RE = re.compile(r"^\d{8}(?:T\d{6}Z?)?$")
 
 
 def text_payload(text: str) -> str:
@@ -39,21 +37,11 @@ def url_payload(url: str) -> str:
     return url
 
 
-def wifi_payload(
-    ssid: str,
-    password: str | None = None,
-    auth: str = "WPA",
-    hidden: bool = False,
-) -> str:
+def wifi_payload(ssid: str, password: str | None = None, auth: str = "WPA", hidden: bool = False) -> str:
     """Return a WIFI: configuration string."""
     if auth in _SECURE_WIFI and not password:
         raise ValidationError(f"{auth} networks require a password")
-    return helpers.make_wifi_data(
-        ssid=ssid,
-        password=password,
-        security=auth,
-        hidden=hidden,
-    )
+    return helpers.make_wifi_data(ssid=ssid, password=password, security=auth, hidden=hidden)
 
 
 def vcard_payload(
@@ -115,13 +103,7 @@ def vcard_payload(
         extras["zipcode"] = postcode or ""
         extras["country"] = country or ""
     try:
-        return helpers.make_vcard_data(
-            name=f"{last_name};{first_name}",
-            displayname=f"{first_name} {last_name}",
-            lat=lat,
-            lng=lng,
-            **extras,
-        )
+        return helpers.make_vcard_data(name=f"{last_name};{first_name}", displayname=f"{first_name} {last_name}", lat=lat, lng=lng, **extras)
     except ValueError as exc:
         raise ValidationError(str(exc)) from exc
 
@@ -133,13 +115,7 @@ def tel_payload(number: str) -> str:
     return f"tel:{number}"
 
 
-def email_payload(
-    to: str,
-    subject: str | None = None,
-    body: str | None = None,
-    cc: str | None = None,
-    bcc: str | None = None,
-) -> str:
+def email_payload(to: str, subject: str | None = None, body: str | None = None, cc: str | None = None, bcc: str | None = None) -> str:
     """Return a mailto: URI."""
     kwargs: dict[str, str] = {"to": to}
     if subject:
@@ -155,12 +131,7 @@ def email_payload(
     return make_email_data(**kwargs)
 
 
-def sms_payload(
-    number: str,
-    message: str | None = None,
-    *,
-    ios: bool = False,
-) -> str:
+def sms_payload(number: str, message: str | None = None, *, ios: bool = False) -> str:
     """Return an SMS URI.
 
     RFC-style uses ``sms:+44...?body=...`` (Android and most scanners).
@@ -186,13 +157,7 @@ def geo_payload(lat: float, lng: float) -> str:
 
 def _escape_ical_text(value: str) -> str:
     """Escape TEXT values per RFC 5545."""
-    return (
-        value.replace("\\", "\\\\")
-        .replace(";", "\\;")
-        .replace(",", "\\,")
-        .replace("\r\n", "\\n")
-        .replace("\n", "\\n")
-    )
+    return value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n")
 
 
 def _require_ical_datetime(label: str, value: str) -> str:
@@ -201,16 +166,7 @@ def _require_ical_datetime(label: str, value: str) -> str:
     return value
 
 
-def event_payload(
-    summary: str,
-    start: str,
-    end: str,
-    location: str | None = None,
-    description: str | None = None,
-    *,
-    uid: str | None = None,
-    dtstamp: str | None = None,
-) -> str:
+def event_payload(summary: str, start: str, end: str, location: str | None = None, description: str | None = None, *, uid: str | None = None, dtstamp: str | None = None) -> str:
     """Return a VCALENDAR / VEVENT payload.
 
     ``start`` and ``end`` must be iCalendar date or date-time values.
@@ -220,10 +176,7 @@ def event_payload(
         raise ValidationError("event summary must not be empty")
     start = _require_ical_datetime("start", start)
     end = _require_ical_datetime("end", end)
-    if dtstamp is None:
-        dtstamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    else:
-        dtstamp = _require_ical_datetime("dtstamp", dtstamp)
+    dtstamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") if dtstamp is None else _require_ical_datetime("dtstamp", dtstamp)
     if uid is None:
         uid = str(uuid.uuid4())
 

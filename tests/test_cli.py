@@ -37,19 +37,12 @@ def test_url_rejects_bare_host() -> None:
 
 
 def test_module_entry_version() -> None:
-    proc = subprocess.run(
-        [sys.executable, "-m", "lupaxa.qrcode_generator", "--version"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    proc = subprocess.run([sys.executable, "-m", "lupaxa.qrcode_generator", "--version"], capture_output=True, text=True, check=False)
     assert proc.returncode == 0
     assert f"qrcode-generator {__version__}" in proc.stdout
 
 
-def test_data_uri_does_not_write_default_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_data_uri_does_not_write_default_file(tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     assert main(["--data-uri", "png", "text", "Hello"]) == 0
     out = capsys.readouterr().out
@@ -63,11 +56,7 @@ def test_stdout_svg(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_removed_subcommands_are_rejected() -> None:
-    for argv in (
-        ["mecard", "--name", "Doe"],
-        ["mms", "--number", "+4412345"],
-        ["epc", "--name", "X", "--iban", "DE89", "--amount", "1", "--text", "x"],
-    ):
+    for argv in (["mecard", "--name", "Doe"], ["mms", "--number", "+4412345"], ["epc", "--name", "X", "--iban", "DE89", "--amount", "1", "--text", "x"]):
         with pytest.raises(SystemExit):
             main(argv)
 

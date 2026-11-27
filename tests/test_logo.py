@@ -6,13 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from lupaxa.qrcode_generator import (
-    EncodeOptions,
-    ValidationError,
-    make_qr,
-    make_text,
-    save_qr,
-)
+from lupaxa.qrcode_generator import EncodeOptions, ValidationError, make_qr, make_text, save_qr
 from lupaxa.qrcode_generator.cli import main
 
 pytest.importorskip("PIL")
@@ -28,12 +22,7 @@ def _red_logo(path: Path) -> Path:
 def test_logo_paints_centre(tmp_path: Path) -> None:
     logo = _red_logo(tmp_path / "logo.png")
     output = tmp_path / "qr.png"
-    save_qr(
-        make_text("Hello Simon", options=EncodeOptions(error="H")),
-        output,
-        logo=logo,
-        logo_size=0.2,
-    )
+    save_qr(make_text("Hello Simon", options=EncodeOptions(error="H")), output, logo=logo, logo_size=0.2)
     image = Image.open(output)
     centre = image.getpixel((image.size[0] // 2, image.size[1] // 2))
     assert centre[:3] == (255, 0, 0)
@@ -47,11 +36,7 @@ def test_logo_requires_error_h(tmp_path: Path) -> None:
 
 def test_logo_rejects_missing_file(tmp_path: Path) -> None:
     with pytest.raises(ValidationError, match="logo"):
-        save_qr(
-            make_text("Hello Simon", options=EncodeOptions(error="H")),
-            tmp_path / "qr.png",
-            logo=tmp_path / "missing.png",
-        )
+        save_qr(make_text("Hello Simon", options=EncodeOptions(error="H")), tmp_path / "qr.png", logo=tmp_path / "missing.png")
 
 
 def test_logo_rejects_bad_size(tmp_path: Path) -> None:
@@ -65,10 +50,7 @@ def test_logo_rejects_bad_size(tmp_path: Path) -> None:
 
 def test_logo_rejects_sequence(tmp_path: Path) -> None:
     logo = _red_logo(tmp_path / "logo.png")
-    qr = make_qr(
-        "hello world " * 40,
-        options=EncodeOptions(sequence=True, symbol_count=3, error="H"),
-    )
+    qr = make_qr("hello world " * 40, options=EncodeOptions(sequence=True, symbol_count=3, error="H"))
     with pytest.raises(ValidationError, match="sequence"):
         save_qr(qr, tmp_path / "qr.png", logo=logo)
 
@@ -83,11 +65,7 @@ def test_logo_rejects_micro(tmp_path: Path) -> None:
 def test_logo_rejects_svg(tmp_path: Path) -> None:
     logo = _red_logo(tmp_path / "logo.png")
     with pytest.raises(ValidationError, match="PNG"):
-        save_qr(
-            make_text("Hello Simon", options=EncodeOptions(error="H")),
-            tmp_path / "qr.svg",
-            logo=logo,
-        )
+        save_qr(make_text("Hello Simon", options=EncodeOptions(error="H")), tmp_path / "qr.svg", logo=logo)
 
 
 def test_logo_cli_forces_h(tmp_path: Path) -> None:

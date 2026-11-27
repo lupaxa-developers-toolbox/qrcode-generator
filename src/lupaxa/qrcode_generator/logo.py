@@ -21,9 +21,7 @@ def require_pillow() -> Any:
     try:
         from PIL import Image
     except ImportError as exc:
-        raise ValidationError(
-            "logo overlay requires Pillow; install lupaxa-qrcode-generator[logo]"
-        ) from exc
+        raise ValidationError("logo overlay requires Pillow; install lupaxa-qrcode-generator[logo]") from exc
     return Image
 
 
@@ -37,13 +35,7 @@ def output_kind(output: str | Path, kind: str | None) -> str:
     return suffix or "png"
 
 
-def validate_logo_request(
-    qrcode: QRLike,
-    *,
-    output: str | Path,
-    kind: str | None,
-    logo_size: float,
-) -> None:
+def validate_logo_request(qrcode: QRLike, *, output: str | Path, kind: str | None, logo_size: float) -> None:
     """Reject logo overlays that scanners or writers cannot support."""
     if not isinstance(qrcode, segno.QRCode):
         raise ValidationError("logo overlay is not supported for structured-append sequences")
@@ -58,14 +50,7 @@ def validate_logo_request(
         raise ValidationError(f"logo size must be greater than 0 and at most {MAX_LOGO_SIZE}")
 
 
-def render_png_with_logo(
-    qrcode: segno.QRCode,
-    logo: str | Path,
-    *,
-    logo_size: float,
-    save_kwargs: dict[str, Any],
-    dpi: int | None,
-) -> bytes:
+def render_png_with_logo(qrcode: segno.QRCode, logo: str | Path, *, logo_size: float, save_kwargs: dict[str, Any], dpi: int | None) -> bytes:
     """Render ``qrcode`` as PNG and paste ``logo`` in the centre."""
     image_cls = require_pillow()
     logo_path = Path(logo)
@@ -80,10 +65,7 @@ def render_png_with_logo(
     logo_image = image_cls.open(logo_path).convert("RGBA")
     max_side = max(1, int(min(qr_image.size) * logo_size))
     logo_image.thumbnail((max_side, max_side), image_cls.Resampling.LANCZOS)
-    box = (
-        (qr_image.size[0] - logo_image.size[0]) // 2,
-        (qr_image.size[1] - logo_image.size[1]) // 2,
-    )
+    box = ((qr_image.size[0] - logo_image.size[0]) // 2, (qr_image.size[1] - logo_image.size[1]) // 2)
     qr_image.paste(logo_image, box, logo_image)
     out = BytesIO()
     png_kwargs: dict[str, Any] = {}

@@ -10,23 +10,9 @@ from typing import Any
 import segno
 
 from lupaxa.qrcode_generator.exceptions import ValidationError
-from lupaxa.qrcode_generator.logo import (
-    DEFAULT_LOGO_SIZE,
-    render_png_with_logo,
-    validate_logo_request,
-)
+from lupaxa.qrcode_generator.logo import DEFAULT_LOGO_SIZE, render_png_with_logo, validate_logo_request
 from lupaxa.qrcode_generator.options import EncodeOptions
-from lupaxa.qrcode_generator.payloads import (
-    email_payload,
-    event_payload,
-    geo_payload,
-    sms_payload,
-    tel_payload,
-    text_payload,
-    url_payload,
-    vcard_payload,
-    wifi_payload,
-)
+from lupaxa.qrcode_generator.payloads import email_payload, event_payload, geo_payload, sms_payload, tel_payload, text_payload, url_payload, vcard_payload, wifi_payload
 
 QRResult = segno.QRCode | segno.QRCodeSequence
 _URI_KINDS = frozenset({"png", "svg"})
@@ -54,15 +40,7 @@ def _colour(value: str | None) -> str | None:
     return value
 
 
-def _save_kwargs(
-    *,
-    scale: int,
-    border: int,
-    dark: str | None,
-    light: str | None,
-    kind: str | None,
-    dpi: int | None,
-) -> dict[str, Any]:
+def _save_kwargs(*, scale: int, border: int, dark: str | None, light: str | None, kind: str | None, dpi: int | None) -> dict[str, Any]:
     if scale < 1:
         raise ValidationError("scale must be >= 1")
     if border < 0:
@@ -103,13 +81,7 @@ def save_qr(
     if logo is not None:
         validate_logo_request(qrcode, output=output, kind=kind, logo_size=logo_size)
         assert isinstance(qrcode, segno.QRCode)
-        png = render_png_with_logo(
-            qrcode,
-            logo,
-            logo_size=logo_size,
-            save_kwargs=kwargs,
-            dpi=dpi,
-        )
+        png = render_png_with_logo(qrcode, logo, logo_size=logo_size, save_kwargs=kwargs, dpi=dpi)
         if str(output) == "-":
             sys.stdout.buffer.write(png)
             return None
@@ -131,15 +103,7 @@ def save_qr(
 
 
 def data_uri(
-    qrcode: QRResult,
-    *,
-    kind: str = "png",
-    scale: int = 10,
-    border: int = 4,
-    dark: str | None = None,
-    light: str | None = None,
-    logo: str | Path | None = None,
-    logo_size: float = DEFAULT_LOGO_SIZE,
+    qrcode: QRResult, *, kind: str = "png", scale: int = 10, border: int = 4, dark: str | None = None, light: str | None = None, logo: str | Path | None = None, logo_size: float = DEFAULT_LOGO_SIZE
 ) -> str:
     """Return a PNG or SVG data URI for a single QR code."""
     if not isinstance(qrcode, segno.QRCode):
@@ -149,13 +113,7 @@ def data_uri(
     kwargs = _save_kwargs(scale=scale, border=border, dark=dark, light=light, kind=None, dpi=None)
     if logo is not None:
         validate_logo_request(qrcode, output="qrcode.png", kind=kind, logo_size=logo_size)
-        png = render_png_with_logo(
-            qrcode,
-            logo,
-            logo_size=logo_size,
-            save_kwargs=kwargs,
-            dpi=None,
-        )
+        png = render_png_with_logo(qrcode, logo, logo_size=logo_size, save_kwargs=kwargs, dpi=None)
         return "data:image/png;base64," + b64encode(png).decode("ascii")
     if kind == "svg":
         return qrcode.svg_data_uri(**kwargs)
@@ -172,18 +130,9 @@ def make_url(url: str, options: EncodeOptions | None = None) -> QRResult:
     return make_qr(url_payload(url), options)
 
 
-def make_wifi(
-    ssid: str,
-    password: str | None = None,
-    auth: str = "WPA",
-    hidden: bool = False,
-    options: EncodeOptions | None = None,
-) -> QRResult:
+def make_wifi(ssid: str, password: str | None = None, auth: str = "WPA", hidden: bool = False, options: EncodeOptions | None = None) -> QRResult:
     """QR code for a Wi-Fi configuration."""
-    return make_qr(
-        wifi_payload(ssid, password=password, auth=auth, hidden=hidden),
-        options,
-    )
+    return make_qr(wifi_payload(ssid, password=password, auth=auth, hidden=hidden), options)
 
 
 def make_vcard(
@@ -246,28 +195,12 @@ def make_tel(number: str, options: EncodeOptions | None = None) -> QRResult:
     return make_qr(tel_payload(number), options)
 
 
-def make_email(
-    to: str,
-    subject: str | None = None,
-    body: str | None = None,
-    cc: str | None = None,
-    bcc: str | None = None,
-    options: EncodeOptions | None = None,
-) -> QRResult:
+def make_email(to: str, subject: str | None = None, body: str | None = None, cc: str | None = None, bcc: str | None = None, options: EncodeOptions | None = None) -> QRResult:
     """QR code for a mailto: URI."""
-    return make_qr(
-        email_payload(to=to, subject=subject, body=body, cc=cc, bcc=bcc),
-        options,
-    )
+    return make_qr(email_payload(to=to, subject=subject, body=body, cc=cc, bcc=bcc), options)
 
 
-def make_sms(
-    number: str,
-    message: str | None = None,
-    *,
-    ios: bool = False,
-    options: EncodeOptions | None = None,
-) -> QRResult:
+def make_sms(number: str, message: str | None = None, *, ios: bool = False, options: EncodeOptions | None = None) -> QRResult:
     """QR code for an SMS URI."""
     return make_qr(sms_payload(number, message, ios=ios), options)
 
@@ -278,26 +211,7 @@ def make_geo(lat: float, lng: float, options: EncodeOptions | None = None) -> QR
 
 
 def make_event(
-    summary: str,
-    start: str,
-    end: str,
-    location: str | None = None,
-    description: str | None = None,
-    *,
-    uid: str | None = None,
-    dtstamp: str | None = None,
-    options: EncodeOptions | None = None,
+    summary: str, start: str, end: str, location: str | None = None, description: str | None = None, *, uid: str | None = None, dtstamp: str | None = None, options: EncodeOptions | None = None
 ) -> QRResult:
     """QR code for an iCalendar VEVENT."""
-    return make_qr(
-        event_payload(
-            summary,
-            start,
-            end,
-            location=location,
-            description=description,
-            uid=uid,
-            dtstamp=dtstamp,
-        ),
-        options,
-    )
+    return make_qr(event_payload(summary, start, end, location=location, description=description, uid=uid, dtstamp=dtstamp), options)
